@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 디자인 시스템</title>
+<style>
+:root{font-family:Pretendard,system-ui,sans-serif;color:#152135;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0}header,main{max-width:1200px;margin:auto;padding:20px}header{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-weight:800}nav{display:flex;gap:6px;flex-wrap:wrap}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #ced5e0;background:#fff;padding:.65em .95em;border-radius:10px;color:inherit}button[aria-current=true],button[aria-pressed=true]{border-color:#244cd2;background:#eaf0ff}.primary{background:#244cd2;color:white;border-color:#244cd2}.hero,.panel{background:white;border:1px solid #e0e5ee;border-radius:20px;padding:clamp(18px,4vw,45px);margin-bottom:20px}.hero h1{font-size:clamp(34px,6vw,70px);line-height:1.1;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:14px}.card{border:1px solid #e0e5ee;border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:10px;align-items:stretch}.card h3,.card p{margin:0}.card p{flex:1;color:#4b596c}.preview{width:100%;max-width:950px;aspect-ratio:16/9;border:1px solid #d7e0ec;border-radius:12px;background:white}.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.progress{color:#465572}.chip{display:inline-block;background:#eff3f9;padding:5px 9px;border-radius:6px}.demo{display:grid;place-items:center;min-height:75px;background:#eef2ff;border-radius:10px}.demo span{background:#244cd2;color:white;border-radius:8px;padding:9px}.icons{height:50px;display:grid;place-items:center}.icons svg{width:30px;height:30px}textarea,input[type=search],select{width:100%;padding:9px;border:1px solid #cbd3df;border-radius:8px;background:white}label{display:block;margin:10px 0}.pager{justify-content:center}a{color:#2445b6}
+</style>
+</head>
+<body>
+<header><strong>AI 디자인 시스템</strong><nav id="nav" aria-label="주 메뉴"></nav></header>
+<main id="app"></main>
+<script>
+const themes = [
+  ['카카오풍 · DAPA NEWS','노란 강조와 Before / After','fff8dd','211d15','ffe300','compare'],
+  ['토스풍 · 클린 블루','선명한 블루와 숫자 중심 카드','f3f7ff','162237','3182f6','metric'],
+  ['네이버풍 · 그린 카드','그린 포인트와 정보 그리드','f1faf4','173024','03c75a','grid'],
+  ['Apple 참고 · 미니멀','대형 타이포와 여백','f5f5f7','1d1d1f','b8c7ff','minimal'],
+  ['AI 풀스택 · 문서형 블루','문서형 섹션과 읽기 쉬운 흐름','edf3fb','142c52','b0c8f2','document'],
+  ['Mil-Kit · 스토리 블루','딥블루 표지와 오렌지 포인트','122742','ffffff','ffad60','story']
+];
+const roles = ['시작','강사 소개','목차','본문','마무리'];
+const headings = ['AI로 반복 업무 줄이기','강사 소개','오늘의 목차','업무를 세 단계로 나누기','다음 업무에서 한 가지 바꾸기'];
+const paragraphs = ['오늘은 매일 반복하는 일을 찾아 작은 자동화를 설계합니다.','강사 이름\n업무에서 바로 써볼 수 있는 예제로 함께 실습합니다.','반복 업무 찾기\n입력과 결과 정리하기\n작은 자동화부터 검증하기','입력 자료를 정리합니다.\n반복되는 판단을 규칙으로 적습니다.\n작은 예제로 결과를 검증합니다.','다음 업무에서 두 번 이상 반복하는 단계를 찾아보세요.'];
+const motions = [
+ ['페이드 인','등장','from{opacity:0}'],['위로 등장','등장','from{opacity:0;transform:translateY(25px)}'],
+ ['아래로 등장','등장','from{opacity:0;transform:translateY(-25px)}'],['슬라이드 인','전환','from{transform:translateX(-42px);opacity:0}'],
+ ['확대 등장','등장','from{transform:scale(.6);opacity:0}'],['펄스','강조','50%{transform:scale(1.18)}'],
+ ['흔들기','강조','25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}'],
+ ['플립','전환','from{transform:perspective(300px) rotateY(90deg)}'],
+ ['흐림 해제','등장','from{filter:blur(8px);opacity:0}'],
+ ['와이프','전환','from{clip-path:inset(0 100% 0 0)}'],
+ ['지연 등장','등장','from{opacity:0}60%{opacity:0;transform:translateY(16px)}'],
+ ['진행 표시','데이터','from{transform:scaleX(.05)}']
+];
+const motionStyles=document.createElement('style');
+motionStyles.textContent=motions.map((m,i)=>`@keyframes demoEffect${i}{${m[2]}}`).join('');
+document.head.append(motionStyles);
+const icons = [
+ ['check','확인 완료','M4 12l5 5L20 6'],['plus','추가 더하기','M12 4v16M4 12h16'],
+ ['minus','빼기 축소','M4 12h16'],['arrow-right','오른쪽 다음','M4 12h16m-6-6 6 6-6 6'],
+ ['menu','메뉴 목록','M4 6h16M4 12h16M4 18h16'],['chart-bar','차트 통계','M5 20V12m7 8V4m7 16V8'],
+ ['diamond','다이아몬드 핵심','M12 3l9 9-9 9-9-9z'],['triangle','삼각형 경고','M12 4l9 16H3z'],
+ ['play','재생 시작','M7 4l13 8-13 8z'],['pause','일시 정지','M8 5v14M16 5v14'],
+ ['target','목표 타깃','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8'],
+ ['calendar','일정 달력','M4 6h16v14H4zM8 3v6m8-6v6M4 11h16']
+];
+const references = [
+ ['KRDS','공공 디자인 토큰과 접근성','https://www.krds.go.kr/'],
+ ['Apple HIG','타이포·정보 계층·레이아웃','https://developer.apple.com/design/human-interface-guidelines/'],
+ ['NAVER 브랜드 리소스','공식 브랜드 자료','https://www.navercorp.com/company/brandGuide'],
+ ['21st.dev','카드와 인터페이스 패턴','https://21st.dev/'],
+ ['shadcn/ui','탭·버튼·입력 UI','https://ui.shadcn.com/'],
+ ['Tailwind CSS','반응형 배치 참고','https://tailwindcss.com/'],
+ ['MDN Web Animations','재생 제어와 타이밍','https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API'],
+ ['Iconify','아이콘 세트와 라이선스 확인','https://github.com/iconify/icon-sets/blob/master/collections.md']
+];
+const app=document.getElementById('app');
+const state={theme:0,motions:[],icon:-1,font:'system-ui',size:100,color:'',titles:[...headings],body:[...paragraphs],step:0};
+const pageSize=6;
+const pages={motion:0,icons:0,references:0};
+const filters={motion:'',icons:''};
+const svg=(index)=>index<0?'':`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[index][2]}"/></svg>`;
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function deck(themeId=state.theme){
+ const [name,,bg,ink,accent,layout]=themes[themeId];
+ const tx=state.color||'#'+accent;
+ const animations=state.motions.map((m,i)=>`@keyframes effect${i}{${motions[m][2]}} .slide.active:nth-child(4) .line:nth-child(${i+1}){animation:effect${i} .65s ease both;animation-delay:${i*100}ms}`).join('');
+ return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(state.titles[0])}</title><style>
+ *{box-sizing:border-box}body{margin:0;background:#151b29;font-family:${state.font},system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}.deck{width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:inline-size;background:#${bg};color:#${ink};position:relative;overflow:hidden}.slide{display:none;height:100%;padding:7cqw 8cqw;overflow:auto}.slide.active{display:flex;flex-direction:column;justify-content:center}.tag{font-size:2cqw;font-weight:800;letter-spacing:.12em}.tag::before{content:'';display:inline-block;width:1cqw;height:1cqw;background:${tx};margin-right:1cqw}h1{font-size:${state.size*.052}cqw;line-height:1.12;margin:2cqw 0;overflow-wrap:anywhere}.lines{display:grid;gap:.8cqw}.line{font-size:${state.size*.024}cqw;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.compare .slide{border-left:2cqw solid ${tx}}.compare .line{background:#fff9;padding:.8cqw 1.3cqw;border-radius:2cqw}.metric h1{max-width:72%;letter-spacing:-.06em}.metric .line{background:#fff;border-radius:1.2cqw;padding:1.2cqw;box-shadow:0 2px 12px #0001}.grid .lines{grid-template-columns:repeat(3,minmax(0,1fr))}.grid .line{background:white;padding:1.2cqw;border-top:.5cqw solid ${tx}}.minimal .slide{text-align:center;align-items:center}.minimal h1{font-size:${state.size*.066}cqw;letter-spacing:-.065em}.document .slide{justify-content:flex-start;border-top:2cqw solid ${tx}}.document h1{border-bottom:1px solid #8da5c9;padding-bottom:2cqw}.story .slide{background:linear-gradient(135deg,#122742,#224b73)}.story .line{padding-left:1.4cqw;border-left:.35cqw solid ${tx}}.deckbar{position:absolute;bottom:2cqw;right:3cqw;display:flex;align-items:center;gap:6px}.deckbar button{border:1px solid #bbc5d6;border-radius:8px;background:white;padding:.35em .65em;cursor:pointer}.deckbar span{font-size:1.65cqw;font-weight:700}svg{width:3cqw;height:3cqw}.edit-on [data-edit]{outline:1px dashed currentColor;outline-offset:3px} ${animations}
+ @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ @media print{body{display:block;background:white}.deck{width:100%;height:auto;aspect-ratio:auto;overflow:visible}.slide,.slide.active{display:flex;flex-direction:column;justify-content:center;aspect-ratio:16/9;break-after:page}.slide:last-of-type{break-after:auto}.deckbar{display:none}}
+ </style><body><main class="deck ${layout}">${roles.map((role,i)=>`<section class="slide${i===0?' active':''}"><div class="tag">${role}</div><h1 data-edit>${esc(state.titles[i])}</h1><div class="lines">${state.body[i].split('\n').map(line=>`<div class="line" data-edit>${esc(line)}</div>`).join('')}</div>${i===4?svg(state.icon):''}</section>`).join('')}<div class="deckbar"><button id="back" aria-label="이전 슬라이드">이전</button><span id="count">1 / 5</span><button id="next" aria-label="다음 슬라이드">다음</button><button id="edit" aria-pressed="false">편집</button><button id="save" hidden>저장</button></div></main><script>
+ let slide=0,editing=false;const all=[...document.querySelectorAll('.slide')],editable=[...document.querySelectorAll('[data-edit]')];
+ function show(i){slide=(i+all.length)%all.length;all.forEach((el,k)=>el.classList.toggle('active',k===slide));document.getElementById('count').textContent=(slide+1)+' / 5'}
+ document.getElementById('back').onclick=()=>show(slide-1);document.getElementById('next').onclick=()=>show(slide+1);
+ function toggleEdit(value){editing=value;document.body.classList.toggle('edit-on',value);document.getElementById('edit').setAttribute('aria-pressed',value);document.getElementById('save').hidden=!value;editable.forEach(el=>el.contentEditable=value?'plaintext-only':'false')}
+ document.getElementById('edit').onclick=()=>toggleEdit(!editing);
+ document.getElementById('save').onclick=()=>{editable.forEach(el=>el.textContent=el.innerText);toggleEdit(false);show(0);const blob=new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ai-design-slides.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ document.addEventListener('keydown',e=>{if(editing)return;if(e.key==='ArrowRight')show(slide+1);if(e.key==='ArrowLeft')show(slide-1)});
+ <\/script></body></html>`;
+}
+const routes=[['home','홈'],['templates','디자인 템플릿'],['motion','모션 그래픽'],['references','UI/UX 참고'],['icons','아이콘'],['create','발표자료 만들기']];
+document.getElementById('nav').innerHTML=routes.map(([id,label])=>`<button data-route="${id}">${label}</button>`).join('');
+function go(id){if(location.hash==='#'+id)render();else location.hash=id}
+function cards(select=false){return `<div class="grid">${themes.map(([name,desc,bg,ink,accent],i)=>`<article class="card"><div class="demo" style="background:#${bg};color:#${ink};border-bottom:5px solid #${accent}">AI로 반복 업무 줄이기</div><h3>${name}</h3><p>${desc}</p><button data-theme="${i}" aria-pressed="${select&&state.theme===i}">${select?'선택':'이 템플릿 사용'}</button></article>`).join('')}</div>`;}
+function pager(id,length){const total=Math.max(1,Math.ceil(length/pageSize));const p=pages[id];return `<div class="bar pager"><button data-page="${id}:${p-1}" ${p===0?'disabled':''}>이전</button><span>${p+1} / ${total} 페이지</span><button data-page="${id}:${p+1}" ${p+1>=total?'disabled':''}>다음</button></div>`;}
+function motionCards(select=false){const list=motions.map((_,i)=>i).filter(i=>!filters.motion||motions[i][1]===filters.motion);return `<label>효과 분류<select id="motionFilter">${['','등장','강조','전환','데이터'].map(x=>`<option value="${x}" ${filters.motion===x?'selected':''}>${x||'전체'}</option>`).join('')}</select></label><div class="grid">${list.slice(pages.motion*pageSize,(pages.motion+1)*pageSize).map(i=>`<article class="card"><div class="demo"><span>미리보기</span></div><h3>${motions[i][0]}</h3><p>${motions[i][1]}</p><button data-play="${i}">재생</button>${select?`<button data-motion="${i}" aria-pressed="${state.motions.includes(i)}">${state.motions.includes(i)?'선택 해제':'선택'}</button>`:`<button data-copy="motion:${i}">HTML 예제 복사</button>`}</article>`).join('')}</div>${pager('motion',list.length)}`;}
+function iconCards(){const list=icons.map((_,i)=>i).filter(i=>icons[i].slice(0,2).join(' ').includes(filters.icons.toLowerCase().trim()));return `<form id="iconSearch"><label>아이콘 이름 또는 한글 키워드<input name="keyword" type="search" value="${esc(filters.icons)}"></label><button>검색</button></form><p>${list.length}개</p><div class="grid">${list.slice(pages.icons*pageSize,(pages.icons+1)*pageSize).map(i=>`<article class="card"><div class="icons">${svg(i)}</div><h3>${icons[i][0]}</h3><p>${icons[i][1]}</p><button data-copy="svg:${i}">SVG 복사</button><button data-copy="prompt:${i}">AI 지시 문장 복사</button></article>`).join('')}</div>${pager('icons',list.length)}`;}
+function builder(){const labels=['템플릿','모션','스타일·아이콘','최종 확인'];return `<h1>발표자료 만들기</h1><div class="bar">${labels.map((l,i)=>`<button data-step="${i}" aria-current="${state.step===i}">${i+1}. ${l}</button>`).join('')}</div><p class="progress">${themes[state.theme][0]} · 모션 ${state.motions.length}개</p>${
+ state.step===0?cards(true)+'<h2>선택한 템플릿 미리보기</h2><iframe class="preview" title="선택한 템플릿 5장" sandbox="allow-scripts"></iframe>':state.step===1?motionCards(true):state.step===2?`<label>글꼴<select id="font"><option value="system-ui" ${state.font==='system-ui'?'selected':''}>시스템 기본</option><option value="sans-serif" ${state.font==='sans-serif'?'selected':''}>고딕</option><option value="serif" ${state.font==='serif'?'selected':''}>명조</option></select></label><label>발표 글자 크기 <input id="size" type="range" min="80" max="125" value="${state.size}"></label><label>강조색 <input id="color" type="color" value="${state.color||'#'+themes[state.theme][4]}"></label><label>마무리 아이콘<select id="icon"><option value="-1">사용 안 함</option>${icons.map(([name,ko],i)=>`<option value="${i}" ${i===state.icon?'selected':''}>${ko} · ${name}</option>`).join('')}</select></label>`:`<iframe class="preview" title="최종 5장 미리보기" sandbox="allow-scripts"></iframe><details><summary>슬라이드 내용 수정</summary>${roles.map((name,i)=>`<label>${name} 제목<textarea rows="1" data-title="${i}">${esc(state.titles[i])}</textarea></label><label>${name} 본문<textarea rows="3" data-body="${i}">${esc(state.body[i])}</textarea></label>`).join('')}</details>`
+ }<div class="bar"><button data-step="${state.step-1}" ${state.step===0?'disabled':''}>이전</button>${state.step===3?'<button class="primary" id="download">HTML 코드 다운로드</button>':`<button class="primary" data-step="${state.step+1}">${state.step===1&&state.motions.length===0?'모션 없이 계속':'다음'}</button>`}</div>`;}
+function render(){
+ const id=location.hash.slice(1)||'home';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.route===id));
+ const html=id==='home'?'<section class="hero"><h1>강의·발표에 바로 쓰는<br>HTML 디자인</h1><p>템플릿을 고르고 모션과 아이콘을 더해, 바로 열 수 있는 5장짜리 발표 파일을 만드세요.</p><button class="primary" data-route="create">발표자료 만들기</button></section><h2>디자인 템플릿 6종</h2>'+cards():id==='templates'?'<h1>디자인 템플릿</h1><p>모든 템플릿은 시작 · 강사 소개 · 목차 · 본문 · 마무리로 구성됩니다.</p>'+cards():id==='motion'?'<h1>모션 그래픽</h1>'+motionCards():id==='icons'?'<h1>HTML 아이콘</h1>'+iconCards():id==='references'?'<h1>UI/UX 레퍼런스</h1><div class="grid">'+references.slice(pages.references*pageSize,(pages.references+1)*pageSize).map(([n,desc,url])=>`<article class="card"><h3>${n}</h3><p>${desc}</p><a href="${url}" target="_blank" rel="noopener noreferrer">원문 보기</a></article>`).join('')+'</div>'+pager('references',references.length):builder();
+ app.innerHTML=`<section class="panel">${html}<p id="status" role="status"></p></section>`;
+ updatePreview();
+}
+function updatePreview(){const frame=app.querySelector('iframe');if(frame)frame.srcdoc=deck();}
+function motionExample(i){return `<!doctype html><html lang="ko"><meta charset="utf-8"><title>${motions[i][0]}</title><style>@keyframes effect{${motions[i][2]}} .sample{display:inline-block;padding:1rem;background:#eaf0ff;animation:effect .65s ease both;transform-origin:left}@media(prefers-reduced-motion:reduce){.sample{animation:none}}</style><span class="sample">${motions[i][0]}</span></html>`;}
+async function copy(text){try{await navigator.clipboard.writeText(text);document.getElementById('status').textContent='복사했습니다.';}catch{const box=document.createElement('textarea');box.value=text;box.readOnly=true;const status=document.getElementById('status');status.textContent='아래 코드를 선택해 복사하세요.';status.after(box);box.select();}}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.route){go(d.route);return}
+ if(d.theme!==undefined){state.theme=+d.theme;state.color='';if(location.hash==='#create')render();else{state.step=0;go('create')}return}
+ if(d.step!==undefined){state.step=+d.step;render();return}
+ if(d.page){const [id,p]=d.page.split(':');pages[id]=+p;render();return}
+ if(d.motion!==undefined){const i=+d.motion;if(state.motions.includes(i))state.motions=state.motions.filter(x=>x!==i);else if(state.motions.length<Math.min(3,state.body[3].split('\n').length))state.motions.push(i);else{document.getElementById('status').textContent='본문 줄마다 모션 하나를 적용하며, 최대 3개까지 선택할 수 있습니다.';return}render();return}
+ if(d.play!==undefined){const sample=b.closest('.card').querySelector('.demo span');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;sample.getAnimations().forEach(a=>a.cancel());sample.style.animation='none';sample.getBoundingClientRect();sample.style.animation='demoEffect'+d.play+' .65s ease both';return}
+ if(d.copy){const [type,i]=d.copy.split(':');copy(type==='motion'?motionExample(+i):type==='svg'?svg(+i):`마무리 제목 옆에 ${icons[i][0]} 아이콘을 인라인 SVG로 넣어줘.`);return}
+ if(b.id==='download'){const url=URL.createObjectURL(new Blob([deck()],{type:'text/html'}));const a=document.createElement('a');a.href=url;a.download='ai-design-slides.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='motionFilter'){filters.motion=el.value;pages.motion=0;render();}
+ if(el.id==='font')state.font=el.value;
+ if(el.id==='size')state.size=+el.value;
+ if(el.id==='color')state.color=el.value;
+ if(el.id==='icon')state.icon=+el.value;
+ if(el.dataset.title!==undefined){state.titles[+el.dataset.title]=el.value;updatePreview();}
+ if(el.dataset.body!==undefined){state.body[+el.dataset.body]=el.value;updatePreview();}
+});
+app.addEventListener('submit',e=>{if(e.target.id!=='iconSearch')return;e.preventDefault();filters.icons=new FormData(e.target).get('keyword');pages.icons=0;render();});
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
